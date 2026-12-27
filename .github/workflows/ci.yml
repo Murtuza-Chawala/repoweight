@@ -62,8 +62,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install -e ".[dev,exact]"
-      - run: pytest -q tests/test_tokens.py
+      - run: pip install -e ".[dev,exact,hf]"
+      - run: pytest -q -rs tests/test_tokens.py
       - run: repoweight . --exact --json > /dev/null
 
   action:
