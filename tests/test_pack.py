@@ -56,6 +56,19 @@ def test_xml_format_is_well_formed(sample):
     assert tricky and "]]>" in tricky[0].text
 
 
+def test_xml_escapes_special_chars_in_repo_and_file_names(tmp_path):
+    root = tmp_path / "repo & tools"
+    body = "s = 'a & b <c> \"d\" ]]>'\n"
+    write(root, "main & helper.py", body)
+    repo = scan(root, use_git=False)
+    packed = pack(repo, 20_000, fmt="xml")
+    parsed = ET.fromstring(packed.text)
+    assert parsed.get("name") == "repo & tools"
+    files = list(parsed)
+    assert [f.get("path") for f in files] == ["main & helper.py"]
+    assert files[0].text == body
+
+
 def test_zero_budget_packs_nothing(sample):
     repo = scan(sample, use_git=False)
     assert pack(repo, 0).files == []

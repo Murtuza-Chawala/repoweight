@@ -8,6 +8,7 @@ import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+from xml.sax.saxutils import quoteattr
 
 from .classify import BINARY, CONFIG, DATA, DOCS, NOISE, SOURCE, TEST
 from .scan import FileStat, RepoStat
@@ -202,10 +203,10 @@ def render(repo: RepoStat, chosen: list[FileStat], root: Path, fmt: str = "markd
 
     total = sum(f.tokens for f in chosen)
     if fmt == "xml":
-        out = [f'<repository name="{repo.name}" files="{len(chosen)}" tokens="{total}">']
+        out = [f'<repository name={quoteattr(repo.name)} files="{len(chosen)}" tokens="{total}">']
         for f in sorted(chosen, key=lambda f: f.path):
             body = _read(root, f.path).replace("]]>", "]]]]><![CDATA[>")
-            out.append(f'<file path="{f.path}" tokens="{f.tokens}"><![CDATA[{body}]]></file>')
+            out.append(f'<file path={quoteattr(f.path)} tokens="{f.tokens}"><![CDATA[{body}]]></file>')
         out.append("</repository>")
         return "\n".join(out) + "\n"
     out = [
