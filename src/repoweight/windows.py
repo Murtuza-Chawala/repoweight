@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 
@@ -33,11 +34,13 @@ def parse_tokens(value: str | int) -> int:
     if isinstance(value, int):
         return value
     m = _AMOUNT.match(value.replace("_", "").replace(",", ""))
-    if not m:
-        raise ValueError(f"not a token amount: {value!r} (try 8k, 200k, 1M)")
-    num = float(m.group(1))
-    mult = {"": 1, "k": 1_000, "m": 1_000_000}[m.group(2).lower()]
-    return int(num * mult)
+    if m:
+        num = float(m.group(1))
+        mult = {"": 1, "k": 1_000, "m": 1_000_000}[m.group(2).lower()]
+        scaled = num * mult
+        if math.isfinite(scaled):
+            return int(scaled)
+    raise ValueError(f"not a token amount: {value!r} (try 8k, 200k, 1M)")
 
 
 def human(n: int | float) -> str:
