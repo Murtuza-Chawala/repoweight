@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Report overflowing token amounts as usage errors instead of tracebacks.
+
 ### Tests
 
 - Check that invalid UTF-8 in a budget file reports the file name and prevents HTML output.

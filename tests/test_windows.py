@@ -14,6 +14,7 @@ from repoweight.windows import WINDOWS, fit, human, parse_tokens, windows_with
         ("128_000", 128_000),
         ("1,000", 1000),
         (" 32k ", 32_000),
+        ("0", 0),
         (42, 42),
     ],
 )
@@ -25,6 +26,12 @@ def test_parse_tokens(value, expected):
 def test_parse_tokens_rejects_garbage(bad):
     with pytest.raises(ValueError):
         parse_tokens(bad)
+
+
+@pytest.mark.parametrize("value", ["9" * 400, "9" * 305 + "M"])
+def test_parse_tokens_rejects_overflow(value):
+    with pytest.raises(ValueError, match="not a token amount"):
+        parse_tokens(value)
 
 
 @pytest.mark.parametrize(

@@ -42,6 +42,18 @@ def test_custom_window_flag(sample, capsys):
     assert any(w["tokens"] == 64_000 for w in json.loads(out)["windows"])
 
 
+def test_overflowing_window_is_a_usage_error(sample):
+    proc = subprocess.run(
+        [sys.executable, "-m", "repoweight", "scan", str(sample), "--no-git", "--window", "9" * 400],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert proc.returncode == 2
+    assert "argument --window: invalid parse_tokens value" in proc.stderr
+    assert "Traceback" not in proc.stderr
+
+
 def test_fail_above(sample, capsys):
     code, _, err = run(capsys, "scan", str(sample), "--no-git", "--json", "--fail-above", "10")
     assert code == 1
